@@ -1,0 +1,15 @@
+NCS under Singtel is pioneering next‑generation digital infrastructure solutions in the Asia Pacific region. The company provides services in cloud computing, cybersecurity, smart city platforms, data analytics, and IoT integration.
+
+Their Open Digital Platform (ODP) is being deployed in Singapore’s Punggol Digital District to manage district cooling, security systems, and facility automation with real‑time sensor data.
+
+In the telecom domain, NCS works on 5G network slicing, edge computing, and network function virtualization (NFV) to support dynamic service provisioning for enterprise clients.
+
+A case study: NCS deployed predictive maintenance models on telecom towers in rural areas. They used historical sensor logs to forecast failures, reducing downtime by 30%.
+
+Another domain: smart transportation. NCS integrates mobility data to optimize public transit, traffic signals, and last‑mile delivery systems.
+
+They also provide cybersecurity operations centers (SOC) that monitor network traffic, alert on anomalies, and respond to threats in real time.
+
+In cloud and data analytics, NCS builds pipelines that ingest large volumes of telemetry, transforms them for analytics, and serves dashboards and predictive models.
+
+Future direction: integrating AI for autonomous infrastructure, digital twins for city simulation, and full-stack orchestration across verticals like healthcare, energy, and urban planning.
