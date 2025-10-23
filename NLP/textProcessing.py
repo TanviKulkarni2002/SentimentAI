@@ -40,11 +40,11 @@ def processComment(text):
     text_tokens = tokenizer.tokenize(text)
 
     # Remove stopwords and punctuation, and stem
-    texts_clean = []
+    texts_clean = ""
     for word in text_tokens:
         if word not in stopwords_english and word not in string.punctuation:
             stem_word = stemmer.stem(word)
-            texts_clean.append(stem_word)
+            texts_clean+= " " + stem_word
     return texts_clean
 
 # Function uses processComment function and provides final cleaned text.
@@ -78,4 +78,3 @@ def textProcessing():
     print("\n")
     print("Sample Negative Comments: ")
     print(negativeComms[:5])
-textProcessing()
