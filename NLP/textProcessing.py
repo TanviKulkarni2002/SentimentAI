@@ -73,8 +73,9 @@ def textProcessing():
                     if(cleanedComment!=[]):
                         negativeComms.append(cleanedComment)
 
-    print("Sample Positive Comments: ")
-    print(positiveComms[:5])
-    print("\n")
-    print("Sample Negative Comments: ")
-    print(negativeComms[:5])
+    # print("Sample Positive Comments: ")
+    # print(positiveComms[:5])
+    # print("\n")
+    # print("Sample Negative Comments: ")
+    # print(negativeComms[:5])
+    return positiveComms, negativeComms
