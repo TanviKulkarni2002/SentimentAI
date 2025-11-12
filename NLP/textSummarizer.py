@@ -1,13 +1,13 @@
 from sumy.parsers.plaintext import PlaintextParser
 from sumy.nlp.tokenizers import Tokenizer
 from sumy.summarizers.lsa import LsaSummarizer
-import textProcessing as Text_Preprocessor # importing text processing file to get cleaned text
+from NLP import textProcessing as Text_Preprocessor # importing text processing file to get cleaned text
 
 def textSummarizing():
     """
     Summarizing a large amount of data to retain more important details from data
     """
-    file_path = "../sampleData.txt"
+    file_path = "Data/sampleData.txt"
     with open(file_path, "r", encoding="utf-8") as file:
         text_content = file.read()
 

@@ -54,8 +54,8 @@ def textProcessing():
     as they do not add any context or meaning to sentence from machine's perspective. This function 
     delivers the final cleaned text for each text input.
     """
-    filepathPos = "PosTelecomComms.txt"
-    filepathNeg = "NegTelecomComms.txt"
+    filepathPos = "Data/PosTelecomComms.txt"
+    filepathNeg = "Data/NegTelecomComms.txt"
 
     positiveComms = []
     with open (filepathPos, 'r', encoding='utf-8') as file:
@@ -73,9 +73,9 @@ def textProcessing():
                     if(cleanedComment!=[]):
                         negativeComms.append(cleanedComment)
 
-    # print("Sample Positive Comments: ")
-    # print(positiveComms[:5])
-    # print("\n")
-    # print("Sample Negative Comments: ")
-    # print(negativeComms[:5])
+    print("Sample Positive Comments: ")
+    print(positiveComms[:5])
+    print("\n")
+    print("Sample Negative Comments: ")
+    print(negativeComms[:5])
     return positiveComms, negativeComms
