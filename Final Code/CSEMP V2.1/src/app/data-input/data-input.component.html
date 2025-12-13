@@ -1,0 +1,43 @@
+<div class="full-page-wrapper">
+
+<div class="data-input-container">
+  <h2>Data Upload Station for Sentiment Analysis</h2>
+
+  <div class="card">
+    <h2 class="title">📄 Upload File</h2>
+
+    <label class="custom-file-upload">
+      <span class="upload-text">Click Here to Select File</span>
+      <input type="file" (change)="onFileChange($event)" accept=".xlsx, .xls" />
+    </label>
+
+    <p class="hint">Supported formats: <strong>.xlsx, .xls</strong></p>
+  </div>
+
+  <div class="card">
+    <h2 class="title">🔍 Preview (First 5 Rows)</h2>
+    <pre class="preview-box">{{ firstFiveRows | json }}</pre>
+  </div>
+
+  <!-- Generate Sentiment Button -->
+<div class="generate-button-container" style="margin-top: 20px; text-align: center;">
+
+  <!-- Show button if NOT loading -->
+  <button *ngIf="!loading" (click)="generateSentiment()" class="btn btn-primary">
+    Generate Sentiment Now
+  </button>
+
+  <!-- Modal -->
+  <div class="blur-modal-overlay" *ngIf="loading">
+    <div class="blur-modal-content">
+
+      <!-- GIF Loader -->
+      <img src="assets/Loader.gif" class="gif-loader" alt="Loading..." />
+
+      <p class="loader-text-wrapper">Generating Sentiment...</p>
+      <p class="loader-text-wrapper">Leveraging Edge AI...</p>
+    </div>
+  </div>
+</div>
+</div>
+</div>

@@ -1,0 +1,367 @@
+<div class="container-fluid dashboard-container p-4">
+
+  <!-- TOP NAV / CONTROLS -->
+  <div class="row align-items-center mb-3">
+    <div class="col-md-4 d-flex align-items-center gap-3">
+      <h3 class="mb-0 text-primary">Sentiment Analysis</h3>
+    </div>
+
+    <div class="col-md-5">
+      <div class="input-group">
+        <input type="text" class="form-control form-control-dark" [(ngModel)]="filters.query"
+          placeholder="Search feedback, theme, emotion..." />
+        <button class="btn btn-outline-light" (click)="onFilter()"><i class="bi bi-search"></i> Search</button>
+        <button class="btn btn-outline-light" (click)="clearSelection()" title="Clear selection"><i
+            class="bi bi-x-lg"></i></button>
+      </div>
+    </div>
+
+    <div class="col-md-3 text-end">
+      <button class="btn btn-success me-2" (click)="onExportCSV()"><i class="bi bi-download"></i> Export CSV</button>
+      <button class="btn btn-outline-light" (click)="refresh()"><i class="bi bi-arrow-clockwise"></i></button>
+    </div>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-md-3" *ngIf="!loading">
+      <div class="card metric-card">
+        <div class="card-body">
+          <small class="text-muted">Total Feedbacks</small>
+          <div class="d-flex align-items-end justify-content-between">
+            <h4 class="metric-value mb-0">{{ aggregateStats.totalFeedbacks || 0 }}</h4>
+            <small class="text-muted">Avg Score: <span class="fw-bold">{{ aggregateStats.avgScore | number:'1.1-2'
+                }}</span></small>
+          </div>
+          <div class="mt-2 small text-muted">Updated: {{ lastUpdated | date:'short' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-md-3">
+      <div class="card metric-card">
+        <div class="card-body">
+          <small class="text-muted">Positive</small>
+          <h4 class="metric-value text-success">{{ aggregateStats.positiveCount || 0 }}</h4>
+          <div class="small text-muted">{{ (aggregateStats.positivePct | number:'1.0-0') || 0 }}%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-md-3">
+      <div class="card metric-card">
+        <div class="card-body">
+          <small class="text-muted">Neutral</small>
+          <h4 class="metric-value text-warning">{{ aggregateStats.neutralCount || 0 }}</h4>
+          <div class="small text-muted">{{ (aggregateStats.neutralPct | number:'1.0-0') || 0 }}%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-md-3">
+      <div class="card metric-card">
+        <div class="card-body">
+          <small class="text-muted">Negative</small>
+          <h4 class="metric-value text-danger">{{ aggregateStats.negativeCount || 0 }}</h4>
+          <div class="small text-muted">{{ (aggregateStats.negativePct | number:'1.0-0') || 0 }}%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTERS / TIME RANGE -->
+  <div class="row align-items-center mb-4">
+    <div class="col-md-2">
+      <label class="form-label small text-muted">From</label>
+      <input type="date" class="form-control form-control-dark" [(ngModel)]="filters.fromDate" />
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-muted">To</label>
+      <input type="date" class="form-control form-control-dark" [(ngModel)]="filters.toDate" />
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small text-muted">Sentiment</label>
+      <select class="form-select form-select-dark" [(ngModel)]="filters.sentimentType">
+        <option value="">All</option>
+        <option value="Positive">Positive</option>
+        <option value="Neutral">Neutral</option>
+        <option value="Negative">Negative</option>
+        <option value="Mixed">Mixed</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small text-muted">Themes (top)</label>
+      <select class="form-select form-select-dark" [(ngModel)]="filters.theme" (change)="onFilter()">
+        <option value="">All</option>
+        <option *ngFor="let t of aggregateStats.topThemes" [value]="t">{{ t }}</option>
+      </select>
+    </div>
+    <div class="col-md-2 text-end">
+      <label class="form-label small text-muted">&nbsp;</label>
+      <div>
+        <button class="btn btn-outline-light w-100" (click)="onFilter()">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN PANELS: LEFT = Charts & Insights, RIGHT = Table / Detail / Logs -->
+  <div class="row g-4">
+
+    <!-- LEFT: Charts & Wordcloud / Emotion panels -->
+    <div class="col-lg-8">
+      <div class="row g-3">
+
+        <!-- Trend + Distribution Row -->
+        <div class="col-12 d-flex gap-3">
+          <div class="card chart-card flex-fill">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="mb-0">Sentiment Trend Over Time</h6>
+                <small class="text-muted">Last 30 days</small>
+              </div>
+              <canvas baseChart [data]="lineChartData" [type]="lineChartType" [options]="chartOptions">
+              </canvas>
+            </div>
+          </div>
+
+          <div class="card chart-card" style="width:360px;">
+            <div class="card-body text-center d-flex flex-column justify-content-center align-items-center">
+              <h6 class="mb-2">Current Sentiment Distribution</h6>
+              <canvas baseChart [data]="pieChartData" [type]="doughnutChartType" [options]="smallDonutOptions"
+                style="max-width:220px;">
+              </canvas>
+
+              <div class="wordcloud mt-3 w-100">
+                <h6 class="small text-muted">Top Keywords</h6>
+                <div class="d-flex flex-wrap justify-content-center gap-2 mt-2">
+                  <span *ngFor="let w of aggregateStats.topKeywords" class="badge bg-dark text-light px-3 py-2"
+                    [style.fontSize.px]="10 + (w.weight * 8)">{{ w.text }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Emotions Row -->
+        <div class="col-12 d-flex gap-3">
+          <div class="card chart-card flex-fill">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="mb-0">Top Positive Emotions</h6>
+                <small class="text-muted">Count</small>
+              </div>
+              <canvas baseChart [data]="positiveChartData" [type]="barChartType" [options]="smallBarOptions"></canvas>
+            </div>
+          </div>
+
+          <div class="card chart-card flex-fill">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="mb-0">Top Negative Emotions</h6>
+                <small class="text-muted">Count</small>
+              </div>
+              <canvas baseChart [data]="negativeChartData" [type]="barChartType" [options]="smallBarOptions"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature sentiment / area chart -->
+        <div class="col-12">
+          <div class="card chart-card">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="mb-0">Sentiment by Product Feature</h6>
+                <small class="text-muted">Quarterly</small>
+              </div>
+              <canvas baseChart [data]="areaChartData" [type]="lineChartType" [options]="areaChartOptions"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: Table + Detail + Logs -->
+    <div class="col-lg-4">
+
+      <!-- Quick insights -->
+      <div class="card chart-card mb-3">
+        <div class="card-body">
+          <h6 class="mb-2">Quick Insights</h6>
+          <ul class="list-unstyled small">
+            <li *ngFor="let insight of aggregateStats.quickInsights" class="mb-2">
+              <i class="bi bi-lightning-charge-fill text-info me-2"></i>
+              {{ insight }}
+            </li>
+          </ul>
+          <hr />
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-light w-50" (click)="exportReport()">Export Report</button>
+            <button class="btn btn-sm btn-primary w-50" (click)="openDeepDive()">Deep Dive</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feedback Table (scrollable) -->
+      <div class="card chart-card mb-3">
+        <div class="card-body p-2">
+          <div class="d-flex justify-content-between align-items-center mb-2 px-2">
+            <h6 class="mb-0">Feedback Entries</h6>
+            <small class="text-muted">{{ mergedEntries.length }} shown</small>
+          </div>
+          <div class="table-responsive" style="max-height: 360px; overflow:auto;">
+            <table class="table table-dark table-hover table-sm mb-0">
+              <thead class="table-secondary text-dark sticky-top" style="top:0;">
+                <tr>
+                  <th style="width:1%">#</th>
+                  <th>Feedback ID</th>
+                  <th>Sentiment</th>
+                  <th>Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let e of mergedEntries; let i = index" (click)="selectEntry(e)"
+                  [class.table-active]="selectedEntry?.feedbackId === e.feedbackId" style="cursor:pointer;">
+                  <td>{{ i+1 }}</td>
+                  <td>{{ e.feedbackId }}</td>
+                  <td>
+                    <span *ngFor="let s of e.sentiment" class="badge me-1" [ngClass]="{
+                      'bg-success': s==='Positive',
+                      'bg-danger': s==='Negative',
+                      'bg-warning text-dark': s==='Neutral',
+                      'bg-info text-dark': s==='Mixed'
+                    }">{{ s }}</span>
+                  </td>
+                  <!-- <td>{{ e.sentimentScore[e.sentimentScore.length-1] }}</td> -->
+                   <!-- <td>{{ e.sentimentScore}}</td> -->
+                    <td *ngIf="e.sentimentScore?.length">
+  {{ e.sentimentScore[e.sentimentScore.length - 1] }}
+</td>
+
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- <div class="card chart-card" *ngIf="selectedEntry">
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-2">
+            <h6 class="mb-0">Selected Feedback</h6>
+            <small class="text-muted">{{ selectedEntry.feedbackId }}</small>
+          </div>
+
+          <div class="mb-2">
+            <strong>Sentiment:</strong>
+            <span *ngFor="let s of selectedEntry.sentiment" class="badge bg-light text-dark me-1">{{ s }}</span>
+          </div>
+
+          <div class="mb-2">
+            <strong>Emotion:</strong>
+            <span *ngFor="let em of selectedEntry.emotion" class="badge bg-secondary me-1">{{ em }}</span>
+          </div>
+
+          <div class="mb-2">
+            <strong>Score:</strong>
+            <span class="fw-bold">{{ selectedEntry.sentimentScore[selectedEntry.sentimentScore.length-1] }}</span>
+            <div class="small text-muted">All scores: {{ selectedEntry.sentimentScore.join(', ') }}</div>
+          </div>
+
+          <div class="mb-2">
+            <strong>Themes:</strong>
+            <div class="mt-1">
+              <span *ngFor="let t of selectedEntry.themes" class="badge bg-dark text-light me-1">{{ t.join(', ')
+                }}</span>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <strong>Reasoning</strong>
+            <ul class="small">
+              <li *ngFor="let r of selectedEntry.reasoning">{{ r }}</li>
+            </ul>
+          </div>
+
+          <div class="mb-2">
+            <strong>Business Insight</strong>
+            <ul class="small">
+              <li *ngFor="let b of selectedEntry.businessInsight">{{ b }}</li>
+            </ul>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-light" (click)="openThread(selectedEntry)">View Source Thread</button>
+            <button class="btn btn-sm btn-success" (click)="createTicket(selectedEntry)">Create Ticket</button>
+          </div>
+        </div>
+      </div> -->
+
+      <!-- Modal display of selected feedback -->
+       <!-- Blue background modal -->
+<div class="frosted-modal-overlay" *ngIf="selectedEntry">
+  <div class="frosted-modal-content">
+
+    <div class="card chart-card modal-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-2">
+          <h6 class="mb-0">Selected Feedback</h6>
+          <small class="text-muted">{{ selectedEntry.feedbackId }}</small>
+        </div>
+
+        <div class="mb-2">
+          <strong>Sentiment:</strong>
+          <span *ngFor="let s of selectedEntry.sentiment" class="badge bg-light text-dark me-1">{{ s }}</span>
+        </div>
+
+        <div class="mb-2">
+          <strong>Emotion:</strong>
+          <span *ngFor="let em of selectedEntry.emotion" class="badge bg-secondary me-1">{{ em }}</span>
+        </div>
+
+        <div class="mb-2">
+          <strong>Score:</strong>
+          <span class="fw-bold">{{ selectedEntry.sentimentScore[selectedEntry.sentimentScore.length-1] }}</span>
+          <!-- <div class="small text-muted">All scores: {{ selectedEntry.sentimentScore.join(', ') }}</div> -->
+        </div>
+
+        <div class="mb-2">
+          <strong>Themes:</strong>
+          <div class="mt-1">
+            <span *ngFor="let t of selectedEntry.themes" class="badge bg-dark text-light me-1">{{ t.join(', ') }}</span>
+          </div>
+        </div>
+
+        <div class="mb-2">
+          <strong>Reasoning</strong>
+          <ul class="small">
+            <li *ngFor="let r of selectedEntry.reasoning">{{ r }}</li>
+          </ul>
+        </div>
+
+        <div class="mb-2">
+          <strong>Business Insight</strong>
+          <ul class="small">
+            <li *ngFor="let b of selectedEntry.businessInsight">{{ b }}</li>
+          </ul>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-success" (click)="createTicket(selectedEntry)">Create Ticket</button>
+          <span class="close-icon" (click)="selectedEntry = null">&times;</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+      <!-- FOOTER / NOTES -->
+      <div class="row mt-4">
+        <div class="col-12 text-muted small">
+          Tip: Click an entry to view detailed reasoning and business insights. Use Export to download the combined
+          report (CSV/JSON).
+        </div>
+      </div>
+
+    </div>

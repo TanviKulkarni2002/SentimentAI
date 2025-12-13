@@ -1,0 +1,8 @@
+import requests
+
+url = "http://127.0.0.1:5000/generate_sentiment_analysis"
+payload = {"feedback": "I recently ordered a laptop from your store 💻, and honestly, the overall experience was quite a rollercoaster 🎢. The product page looked amazing and the specifications were clearly listed, which I really appreciated 📋. The ordering process was smooth and I received confirmation instantly ✉️. However, the delivery took much longer than expectted 🚚⏳. It was supposed to arrive in 3 days but came after a week 😞. During that time, I tried reaching customer support several times but got no proper response ☎️❌. When I finally received the package, the box was a bit damaged 📦💔, thouggh the laptop itself was safe inside. The setup was easy and the performance has been great so far ⚡👌. I love how fast it boots up and the battery life is impressive 🔋🙌. Still, the initial delivery delay and lack of communication left me frustrated 😤. Also, the support team should really improve their response time 🕐. I do like the sleek design of the laptop and the keyboard feels premium ✨. Overall, I’d rate this experience as mixed — the product is top-notch, but the service needs serious improvement ⚖️. I hope next time the delivery process is smoother and customer service is more responsive  🤞😊."}
+response = requests.post(url, json=payload)
+
+# print("Status code:", response.status_code)
+print("Raw text:\n", response.text)

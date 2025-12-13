@@ -1,0 +1,22 @@
+Flask
+nltk
+transformers
+spacy
+flask-cors
+sentencepiece
+torch  # or tensorflow if you prefer
+tensorflow
+
+
+pip install flask
+pip install flask-cors
+pip install requests
+pip install spacy
+
+
+pip install spacy --no-build-isolation
+pip install numpy
+pip install Cython
+pip install sumy
+
+pip install nltk

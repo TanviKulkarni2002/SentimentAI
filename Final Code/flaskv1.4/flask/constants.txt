@@ -1,0 +1,8 @@
+Sentiment Scoring Scale:
+    - Strongly Negative → -1.0
+    - Negative → -0.5
+    - Neutral → 0.0
+    - Positive → +0.5
+    - Strongly Positive → +1.0
+
+
